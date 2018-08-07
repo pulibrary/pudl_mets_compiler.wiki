@@ -118,7 +118,7 @@ let $subjects :=
     return $n
 for $s in distinct-values($subjects)
 order by $s
-$s
+return $s
 ```
 
 ```
