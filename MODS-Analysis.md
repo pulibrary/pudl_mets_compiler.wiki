@@ -111,6 +111,15 @@ Class of 1887 Boathouse (Princeton, N.J.)
 ```
 
 ### All Subjects
+```xquery
+let $subjects :=
+    for $s in $mods//mods:subject/string()
+    let $n := normalize-space($s)
+    return $n
+for $s in distinct-values($subjects)
+order by $s
+$s
+```
 
 ```
 101 Ranch Historic District (Okla.)
