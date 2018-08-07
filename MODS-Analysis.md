@@ -21,6 +21,37 @@ This applies to the following PUDL projects:
 A few of these projects have objects that have catalog records in Voyager and should load just fine (Western Americana, `pudl0017` is the best example of this). The data in this report does not include those (56) items even though their legacy MODS records are included with the METS. The data that follows represents the 17440 items for which we _only have MODS_ (there are 17,496 total objects in the set).
 
 ## Element Usage
+```xquery
+declare namespace mods = 'http://www.loc.gov/mods/v3';
+declare namespace mets = 'http://www.loc.gov/METS/';
+
+declare variable $mods := collection('/db/pudl/pudl_compiled/')//mets:mets[not(.//mets:mdRef)]//mods:mods;
+
+declare function local:list_child_element_names($e) {
+    for $name as xs:string in distinct-values($e/*/local-name())
+    order by $name
+    return $name
+};
+
+declare function local:list_all_elements($e as element()*, $indent as xs:string) {
+    (: Whitespace is a pain in the neck. Call with something like 
+          local:list_all_elements($mods, "+")
+       and then format in another editor
+    :)
+    for $element-name in local:list_child_element_names($e)
+    return if ($element-name eq "") then ()
+        else
+            let $query as xs:string := concat('$mods//mods:', $element-name),
+                $child-elements as element()* := util:eval($query),
+                $report :=  concat($indent, $element-name)
+            return if (empty($child-elements)) then 
+                $report
+            else
+                ($report, local:list_all_elements($child-elements, concat($indent, "--")))
+};
+
+local:list_all_elements($mods, "+")
+```
 ```
 abstract
 accessCondition
